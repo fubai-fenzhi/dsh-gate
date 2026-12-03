@@ -1,2 +1,50 @@
 # dsh-gate
-确定性门禁：gates.json 配置驱动，PASS/FAIL + 失败码；随包带 grill-me 与 gate 两个技能。
+
+确定性**门禁**：把「不能出错」的检查做成配置驱动的门，agent 动手前后都能调用。规则写在 `gates.json`，**加门只改配置、不改代码**；门只做确定性判断，语义判断仍交给人/LLM。
+
+> 只做检查，不发网络请求、不碰资金/账号。
+
+## 装什么
+
+- 一个工具 `gate_check({ gate, payload })` → `PASS/FAIL` + 每条规则的 code 与原因；每次调用写一行审计。
+- 两个随包技能（装包后在技能清单里可见）：
+  - `grill-me`：动手前对齐盘问（一次问一个关键决策，出共享理解清单）；
+  - `gate`：怎么往 `gates.json` 加一道门 / 改判据。
+- 默认门模板 `gates.json`：
+  - `align`：动手前对齐（E_NO_OWNER / E_NO_DEADLINE / E_NO_CRITERIA / E_NO_SCOPE / E_ASKED_0）；
+  - `video_publish`：视频发布前（E_NOT_AI 分区不是人工智能 / E_NO_VIDEOS 无视频文件信息）。
+
+## 两道门怎么用
+
+工具（agent 侧）：
+```json
+{ "gate": "video_publish", "payload": { "human_type2": { "id": 1011 }, "videos": [{ "filename": "x" }] } }
+```
+CLI（本机/脚本）：
+```bash
+node bin/gate-check.mjs --gate align --payload-file payload.json
+node bin/gate-check.mjs --self-test
+```
+- PASS → exit 0；FAIL → exit 2（失败项带 code）；配置/用法错 → exit 1。
+- `gates.json` 解析顺序：配置 `gatesFile` > 工作区 `coordination/gates.json` > 包内默认模板；审计写 `coordination/gate-audit.jsonl`（可用 `auditFile` 覆盖）。
+
+## `skill()` 能加载到什么
+
+装包并重启后，技能清单会多出：
+- `grill-me`（SKILL.md 在包内 `skills/grill-me/`）
+- `gate`（包内 `skills/gate/`）
+
+同名冲突：包内运行时注册的优先级高于 `~/.dsh/skills`（runtime rank 250 < user rank 400），同名时**包内生效**；skills 服务不可用时只 warn 跳过。
+
+## 配置
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `gatesFile` | 工作区 `coordination/gates.json`，不存在则用包内模板 | 门规则文件 |
+| `auditFile` | `coordination/gate-audit.jsonl` | 审计文件 |
+
+## 边界
+
+- 只判定、不执行动作，不自动修复；
+- 不联网、不读凭据；
+- 门是确定性检查，不能替代人审与语义审查。
