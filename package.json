@@ -1,5 +1,5 @@
 {
-  "name": "dsh-gate",
+  "name": "@fubai-fenzhi/dsh-gate",
   "version": "0.1.0",
   "type": "module",
   "main": "lib/index.js",
