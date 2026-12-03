@@ -53,16 +53,6 @@ function parseArgs(argv) {
   return out;
 }
 
-/** 列出 gates.json 里的门与规则数（给 --list-gates / 排查用）。 */
-export function listGates(config) {
-  return Object.entries(config.gates ?? {}).map(([name, gate]) => ({
-    name,
-    rules: (gate.rules ?? []).length,
-    codes: (gate.rules ?? []).map((rule) => rule.code),
-    description: gate.description ?? '',
-  }));
-}
-
 export function selfTest() {
   const cfg = loadGates(resolveGatesFile());
   const base = {
@@ -95,14 +85,6 @@ function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args['self-test']) {
     console.log(JSON.stringify(selfTest(), null, 1));
-    return;
-  }
-  if (args['list-gates']) {
-    const cfg = loadGates(resolveGatesFile());
-    console.log(`gates.json: ${resolveGatesFile()}`);
-    for (const gate of listGates(cfg)) {
-      console.log(`- ${gate.name}（${gate.rules} 条规则）${gate.codes.join(',')}`);
-    }
     return;
   }
   if (!args.gate) {
