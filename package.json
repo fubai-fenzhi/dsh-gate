@@ -1,0 +1,46 @@
+{
+  "name": "dsh-gate",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js"
+  },
+  "description": "确定性门禁：发布/对齐等检查用 gates.json 配置，返回 PASS/FAIL + 失败码；随包带 grill-me 与 gate 两个技能。",
+  "license": "MIT",
+  "author": "fubai-fenzhi",
+  "homepage": "https://github.com/fubai-fenzhi/dsh-gate#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fubai-fenzhi/dsh-gate.git"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "gate",
+    "guard",
+    "quality"
+  ],
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.2.1-rc.3"
+  },
+  "scripts": {
+    "test": "node test/gate.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "lib",
+    "bin",
+    "skills",
+    "gates.json",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ]
+}
