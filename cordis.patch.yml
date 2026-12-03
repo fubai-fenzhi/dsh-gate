@@ -1,6 +1,6 @@
 - insert:
     - id: gate
-      name: dsh-gate
+      name: '@fubai-fenzhi/dsh-gate'
       config:
         gatesFile: ''
         auditFile: ''
