@@ -1,0 +1,6 @@
+- insert:
+    - id: gate
+      name: dsh-gate
+      config:
+        gatesFile: ''
+        auditFile: ''
