@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { checkGate, hasValue, loadGates, runCheck, unwrapPayload } from '../lib/gate-check.mjs';
+import { listGates } from '../bin/gate-check.mjs';
 import { PACKAGED_SKILLS, loadPackagedSkills } from '../lib/skill-defs.mjs';
 
 const gatesFile = new URL('../gates.json', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -60,6 +61,15 @@ test('runCheck rejects unknown checks and hasValue handles types', () => {
   assert.equal(hasValue('  '), false);
   assert.equal(hasValue({ a: 1 }), true);
   assert.throws(() => runCheck('nope', 1));
+});
+
+test('listGates summarizes gates and rule codes', () => {
+  const gates = listGates(cfg);
+  const align = gates.find((g) => g.name === 'align');
+  assert.ok(align);
+  assert.equal(align.rules, 5);
+  assert.ok(align.codes.includes('E_ASKED_0'));
+  assert.ok(gates.find((g) => g.name === 'video_publish').codes.includes('E_NOT_AI'));
 });
 
 test('both packaged skills load with frontmatter', () => {
