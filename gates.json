@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-04",
+  "gates": {
+    "align": {
+      "description": "动手前对齐门：派单信息必须齐备，否则不许开工（老板 2026-12-03 定）",
+      "rules": [
+        {
+          "code": "E_NO_OWNER",
+          "path": "owner",
+          "check": "nonEmpty",
+          "message": "没说谁做（owner 为空）"
+        },
+        {
+          "code": "E_NO_DEADLINE",
+          "path": "deadline",
+          "check": "nonEmpty",
+          "message": "没说什么时间（deadline 为空）"
+        },
+        {
+          "code": "E_NO_CRITERIA",
+          "path": "criteria",
+          "check": "nonEmpty",
+          "message": "没说什么算完成（criteria 为空）"
+        },
+        {
+          "code": "E_NO_SCOPE",
+          "path": "scope.exclude",
+          "check": "nonEmpty",
+          "message": "没说「不做什么」（scope.exclude 为空）"
+        },
+        {
+          "code": "E_ASKED_0",
+          "path": "align",
+          "check": "askedOrConfirmed",
+          "message": "接到模糊需求时一个问题都没问就开干（align.asked=0 且未 confirmed）"
+        }
+      ]
+    },
+    "video_publish": {
+      "description": "视频发布门：分区必须是新体系人工智能（human_type2.id=1011，2026-12-04 由 x/vupre/web/archive/view 回读确认；平台改 id 时只改本配置，不改代码），否则不许发（阿衡 2026-12-04 定）",
+      "rules": [
+        {
+          "code": "E_NOT_AI",
+          "path": "human_type2.id",
+          "check": "equals",
+          "value": 1011,
+          "message": "分区不是人工智能（human_type2.id != 1011）"
+        },
+        {
+          "code": "E_NO_VIDEOS",
+          "path": "videos",
+          "check": "nonEmpty",
+          "message": "没有视频文件信息（videos 为空）"
+        }
+      ]
+    }
+  }
+}
