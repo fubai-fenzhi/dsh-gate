@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-08",
   "gates": {
     "align": {
       "description": "动手前对齐门：派单信息必须齐备，否则不许开工（老板 2026-12-03 定）",
@@ -52,6 +52,61 @@
           "path": "videos",
           "check": "nonEmpty",
           "message": "没有视频文件信息（videos 为空）"
+        }
+      ]
+    },
+    "role_boundary": {
+      "description": "越位门：动手改别人产物前必须自证「我是 owner」或走代执行报备（D-058，老板 2026-12-05 立）",
+      "rules": [
+        {
+          "code": "E_NO_ACTOR",
+          "path": "actor",
+          "check": "nonEmpty",
+          "message": "没写自己是谁（actor 为空）"
+        },
+        {
+          "code": "E_NO_PRODUCT",
+          "path": "product",
+          "check": "nonEmpty",
+          "message": "没写要改的产物（product 为空）"
+        },
+        {
+          "code": "E_NO_OWNER",
+          "path": "owner",
+          "check": "nonEmpty",
+          "message": "没写产物 owner（owner 为空）"
+        },
+        {
+          "code": "E_NOT_OWNER",
+          "path": "isOwner",
+          "check": "equals",
+          "value": true,
+          "message": "你不是这个产物的 owner：先派单给 owner，别自己改；若 owner 不在线且是死线，填 temporaryTakeover=true 并在 handoff 写交给谁审"
+        },
+        {
+          "code": "E_NO_HANDOFF",
+          "path": "handoff",
+          "check": "nonEmpty",
+          "message": "没写事后交给谁审（handoff 为空）"
+        }
+      ]
+    },
+    "desc_risk": {
+      "description": "B站简介风险词门：命中导流/平台名/链接词即 FAIL（2026-12-09 阿衡 #3762 要求）",
+      "rules": [
+        {
+          "code": "E_NO_DESC",
+          "path": "description",
+          "check": "nonEmpty",
+          "message": "简介为空"
+        },
+        {
+          "code": "E_DESC_RISK",
+          "path": "description",
+          "check": "notMatches",
+          "value": "微信|QQ|公众号|链接|搜索|回链|入口|加我|https?://|www\\.",
+          "flags": "i",
+          "message": "简介含导流/入口风险词"
         }
       ]
     }
