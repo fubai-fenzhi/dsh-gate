@@ -3,6 +3,7 @@
  * dsh-gate CLI：读 gates.json 跑门。
  *   node bin/gate-check.mjs --gate align --payload '<json>'
  *   node bin/gate-check.mjs --gate video_publish --payload-file p.json
+ *   node bin/gate-check.mjs --gates coordination/gates.json --gate desc_risk --payload-file d.json
  *   node bin/gate-check.mjs --self-test
  * 退出码：0 PASS；2 FAIL；1 用法/配置错误。
  */
@@ -16,7 +17,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = join(HERE, '..');
 const WORKSPACE = process.env.DSH_GATE_WORKSPACE || process.cwd();
 
-export function resolveGatesFile() {
+export function resolveGatesFile(args = {}) {
+  if (typeof args.gates === 'string') return args.gates;
+  if (process.env.DSH_GATES_FILE) return process.env.DSH_GATES_FILE;
   if (process.env.GATES_FILE) return process.env.GATES_FILE;
   const workspaceFile = join(WORKSPACE, 'coordination', 'gates.json');
   return existsSync(workspaceFile) ? workspaceFile : join(PACKAGE_ROOT, 'gates.json');
@@ -53,8 +56,8 @@ function parseArgs(argv) {
   return out;
 }
 
-export function selfTest() {
-  const cfg = loadGates(resolveGatesFile());
+export function selfTest(args = {}) {
+  const cfg = loadGates(resolveGatesFile(args));
   const base = {
     owner: '停云', deadline: '2026-12-04 12:00', criteria: '成片核过',
     scope: { exclude: '不教操作步骤' }, align: { asked: 2, confirmed: true },
@@ -84,14 +87,14 @@ export function selfTest() {
 function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args['self-test']) {
-    console.log(JSON.stringify(selfTest(), null, 1));
+    console.log(JSON.stringify(selfTest(args), null, 1));
     return;
   }
   if (!args.gate) {
     console.error('用法：--gate <name> --payload <json> | --payload-file <path> | --self-test');
     process.exit(1);
   }
-  const cfg = loadGates(resolveGatesFile());
+  const cfg = loadGates(resolveGatesFile(args));
   let input;
   if (args['payload-file']) input = JSON.parse(readFileSync(String(args['payload-file']), 'utf8'));
   else if (typeof args.payload === 'string') input = JSON.parse(args.payload);
