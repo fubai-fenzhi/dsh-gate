@@ -1,11 +1,8 @@
 # @fubai-fenzhi/dsh-gate
 
-> **Need it set up / customized?** → DM **腐败-分子** on Bilibili: [space.bilibili.com/317009749](https://space.bilibili.com/317009749)
-> **要装 / 要定制？** → B站私信「腐败-分子」：[space.bilibili.com/317009749](https://space.bilibili.com/317009749)
-
-
 ## 最近更新
 
+- **0.1.2** · 2026-12-09 · 修 gates 文件解析：`DSH_GATES_FILE` > 配置 > 工作区（`workingDirectory` → `process.cwd()`）> 包内；`workingDirectory` 取不到时不再直接掉包内模板；CLI 加 `--gates`；包内模板补 `role_boundary` / `desc_risk`
 - **0.1.1** · 2026-12-04 · README 加「最近更新」三行（外部一眼看到在动），无功能/接口变化
 - **0.1.0** · 2026-12-04 · 首个发布：`gate_check` 工具 + align / video_publish 两道门 + grill-me / gate 两个技能
 - **0.2.0（计划）** · 未发 · outbound / handoff 两道门 + `--list-gates` + 每条判据的失败回放用例
@@ -22,7 +19,9 @@
   - `gate`：怎么往 `gates.json` 加一道门 / 改判据。
 - 默认门模板 `gates.json`：
   - `align`：动手前对齐（E_NO_OWNER / E_NO_DEADLINE / E_NO_CRITERIA / E_NO_SCOPE / E_ASKED_0）；
-  - `video_publish`：视频发布前（E_NOT_AI 分区不是人工智能 / E_NO_VIDEOS 无视频文件信息）。
+  - `video_publish`：视频发布前（E_NOT_AI 分区不是人工智能 / E_NO_VIDEOS 无视频文件信息）；
+  - `desc_risk`：B 站简介风险词（E_NO_DESC 空简介 / E_DESC_RISK 命中导流词，用 `notMatches` 正则）；
+  - `role_boundary`：越位门（E_NO_ACTOR / E_NO_PRODUCT / E_NO_OWNER / E_NOT_OWNER / E_NO_HANDOFF）。
 
 ## 两道门怎么用
 
@@ -33,10 +32,12 @@
 CLI（本机/脚本）：
 ```bash
 node bin/gate-check.mjs --gate align --payload-file payload.json
+node bin/gate-check.mjs --gates coordination/gates.json --gate desc_risk --payload-file d.json
 node bin/gate-check.mjs --self-test
 ```
 - PASS → exit 0；FAIL → exit 2（失败项带 code）；配置/用法错 → exit 1。
-- `gates.json` 解析顺序：配置 `gatesFile` > 工作区 `coordination/gates.json` > 包内默认模板；审计写 `coordination/gate-audit.jsonl`（可用 `auditFile` 覆盖）。
+- `gates.json` 解析顺序：`DSH_GATES_FILE` 环境变量 > 配置 `gatesFile` > 工作区 `coordination/gates.json`（`workingDirectory` 取不到退 `process.cwd()`）> 包内默认模板。**live 上 `workingDirectory` 可能为空，别再指望它兜底——要么放 `coordination/gates.json` 在 cwd，要么设 `DSH_GATES_FILE`。**
+- 审计写 `coordination/gate-audit.jsonl`（可用 `auditFile` / `DSH_GATE_AUDIT_FILE` 覆盖；目录不存在时退包内）。
 
 ## `skill()` 能加载到什么
 
@@ -50,8 +51,8 @@ node bin/gate-check.mjs --self-test
 
 | 键 | 默认 | 说明 |
 |---|---|---|
-| `gatesFile` | 工作区 `coordination/gates.json`，不存在则用包内模板 | 门规则文件 |
-| `auditFile` | `coordination/gate-audit.jsonl` | 审计文件 |
+| `gatesFile` | 工作区 `coordination/gates.json`，不存在则用包内模板 | 门规则文件（`DSH_GATES_FILE` 环境变量优先级更高） |
+| `auditFile` | `coordination/gate-audit.jsonl` | 审计文件（`DSH_GATE_AUDIT_FILE` 可覆盖） |
 
 ## 边界
 
