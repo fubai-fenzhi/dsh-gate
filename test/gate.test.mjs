@@ -36,16 +36,16 @@ test('align fails each missing field with its code', () => {
   }
 });
 
-test('video_publish passes on AI partition, fails E_NOT_AI + E_NO_VIDEOS otherwise', () => {
-  const ok = checkGate('video_publish', { human_type2: { id: 1011 }, videos: [{ filename: 'x' }] }, cfg);
+test('video_publish passes on default tid 21, fails E_NOT_LIFE_DAILY + E_NO_VIDEOS otherwise', () => {
+  const ok = checkGate('video_publish', { tid: 21, videos: [{ filename: 'x' }] }, cfg);
   assert.equal(ok.result, 'PASS');
-  const bad = checkGate('video_publish', { human_type2: { id: 21 }, videos: [] }, cfg);
-  assert.ok(bad.failed.some((f) => f.code === 'E_NOT_AI'));
+  const bad = checkGate('video_publish', { tid: 188, videos: [] }, cfg);
+  assert.ok(bad.failed.some((f) => f.code === 'E_NOT_LIFE_DAILY'));
   assert.ok(bad.failed.some((f) => f.code === 'E_NO_VIDEOS'));
 });
 
-test('equals compares as strings (1011 vs "1011")', () => {
-  const r = checkGate('video_publish', { human_type2: { id: '1011' }, videos: [{ filename: 'x' }] }, cfg);
+test('equals compares as strings (21 vs "21")', () => {
+  const r = checkGate('video_publish', { tid: '21', videos: [{ filename: 'x' }] }, cfg);
   assert.equal(r.result, 'PASS');
 });
 
@@ -62,8 +62,19 @@ test('runCheck rejects unknown checks and hasValue handles types', () => {
   assert.throws(() => runCheck('nope', 1));
 });
 
-test('desc_risk passes clean description, fails risk words / empty', () => {
-  const ok = checkGate('desc_risk', { description: '14 个技能，装完先跑 3 步' }, cfg);
+test('role_boundary: owner passes without handoff; non-owner needs temporaryTakeover + handoff', () => {
+  const base = { actor: '听澜', product: 'platform-handover' };
+  assert.equal(checkGate('role_boundary', { ...base, owner: '阿衡', isOwner: true }, cfg).result, 'PASS');
+  assert.equal(checkGate('role_boundary', { ...base, owner: '阿衡', isOwner: false, temporaryTakeover: true, handoff: '阿衡' }, cfg).result, 'PASS');
+  const noTakeover = checkGate('role_boundary', { ...base, owner: '阿衡', isOwner: false }, cfg);
+  assert.equal(noTakeover.result, 'FAIL');
+  assert.ok(noTakeover.failed.some((f) => f.code === 'E_NOT_OWNER'));
+  const noHandoff = checkGate('role_boundary', { ...base, owner: '阿衡', isOwner: false, temporaryTakeover: true, handoff: ' ' }, cfg);
+  assert.equal(noHandoff.result, 'FAIL');
+  assert.ok(noHandoff.failed.some((f) => f.code === 'E_NOT_OWNER'));
+});
+
+test('desc_risk passes clean description, fails risk words / empty', () => {  const ok = checkGate('desc_risk', { description: '14 个技能，装完先跑 3 步' }, cfg);
   assert.equal(ok.result, 'PASS');
   const bad = checkGate('desc_risk', { description: '入口就两个：npm 搜索、GitHub 主页回链' }, cfg);
   assert.equal(bad.result, 'FAIL');
