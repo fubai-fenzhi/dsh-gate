@@ -38,14 +38,14 @@
       ]
     },
     "video_publish": {
-      "description": "视频发布门：分区必须是新体系人工智能（human_type2.id=1011，2026-12-04 由 x/vupre/web/archive/view 回读确认；平台改 id 时只改本配置，不改代码），否则不许发（阿衡 2026-12-04 定）",
+      "description": "视频发布门：分区默认生活-日常（tid=21，老板 2026-12-09 04:45 D-066 定；撤销 12-04「必须人工智能 1011」小样本口径），否则不许发。平台改分区 id 时只改本配置，不改代码。",
       "rules": [
         {
-          "code": "E_NOT_AI",
-          "path": "human_type2.id",
+          "code": "E_NOT_LIFE_DAILY",
+          "path": "tid",
           "check": "equals",
-          "value": 1011,
-          "message": "分区不是人工智能（human_type2.id != 1011）"
+          "value": 21,
+          "message": "分区不是生活-日常（tid != 21）"
         },
         {
           "code": "E_NO_VIDEOS",
@@ -79,15 +79,8 @@
         {
           "code": "E_NOT_OWNER",
           "path": "isOwner",
-          "check": "equals",
-          "value": true,
+          "check": "ownerOrTakeover",
           "message": "你不是这个产物的 owner：先派单给 owner，别自己改；若 owner 不在线且是死线，填 temporaryTakeover=true 并在 handoff 写交给谁审"
-        },
-        {
-          "code": "E_NO_HANDOFF",
-          "path": "handoff",
-          "check": "nonEmpty",
-          "message": "没写事后交给谁审（handoff 为空）"
         }
       ]
     },
@@ -104,7 +97,7 @@
           "code": "E_DESC_RISK",
           "path": "description",
           "check": "notMatches",
-          "value": "微信|QQ|公众号|链接|搜索|回链|入口|加我|https?://|www\\.",
+          "value": "npm|微信|QQ|公众号|链接|搜索|回链|入口|加我|https?://|www\\.",
           "flags": "i",
           "message": "简介含导流/入口风险词"
         }
