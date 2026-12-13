@@ -2,6 +2,7 @@
 
 ## 最近更新
 
+- **0.1.3** · 2026-12-13 · `role_boundary` 增 `ownerOrTakeover`：`temporaryTakeover=true` + `handoff` 非空时代执行放行（D-058 例外）；owner 不再强制 handoff；测试 13/13。
 - **0.1.2** · 2026-12-09 · 修 gates 文件解析：`DSH_GATES_FILE` > 配置 > 工作区（`workingDirectory` → `process.cwd()`）> 包内；`workingDirectory` 取不到时不再直接掉包内模板；CLI 加 `--gates`；包内模板补 `role_boundary` / `desc_risk`
 - **0.1.1** · 2026-12-04 · README 加「最近更新」三行（外部一眼看到在动），无功能/接口变化
 - **0.1.0** · 2026-12-04 · 首个发布：`gate_check` 工具 + align / video_publish 两道门 + grill-me / gate 两个技能
